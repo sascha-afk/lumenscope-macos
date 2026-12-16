@@ -1,0 +1,9 @@
+{
+  "version": "1.1.0",
+  "releasedAt": "2026-12-17",
+  "releaseNotes": [
+    "Configurable channels-per-row (1-32) and compact half-height DMX grid rows",
+    "Fixture Library and Patch search by company, lamp type, and DMX mode",
+    "Replit-hosted software update checker with persistent macOS user storage"
+  ]
+}

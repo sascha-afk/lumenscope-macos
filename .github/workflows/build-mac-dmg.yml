@@ -1,0 +1,70 @@
+name: Build macOS DMG
+
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: "Target macOS architecture"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - arm64
+          - x64
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-mac-dmg:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Read app version
+        id: meta
+        working-directory: desktop
+        run: echo "version=$(node -p \"require('./package.json').version\")" >> "$GITHUB_OUTPUT"
+
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm install
+
+      - name: Build macOS .dmg installer(s)
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          if [ "${{ inputs.arch }}" = "arm64" ]; then
+            npm run build:mac:arm64
+          elif [ "${{ inputs.arch }}" = "x64" ]; then
+            npm run build:mac:x64
+          else
+            npm run build:mac:all
+          fi
+          ls -lh dist/*.dmg
+
+      - name: Upload DMG artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: LumenScope-macOS-DMG
+          path: desktop/dist/*.dmg
+          retention-days: 90
+
+      - name: Publish GitHub Release with DMG downloads
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v{0}', steps.meta.outputs.version) }}
+          name: LumenScope v${{ steps.meta.outputs.version }} for macOS
+          generate_release_notes: true
+          files: desktop/dist/*.dmg

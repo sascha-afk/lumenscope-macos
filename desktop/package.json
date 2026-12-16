@@ -1,0 +1,70 @@
+{
+  "name": "lumenscope-macos",
+  "version": "1.1.0",
+  "description": "LumenScope — macOS sACN, Art-Net, VLAN & Luminex GigaCore Monitor",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:mac": "electron-builder --mac dmg",
+    "build:mac:all": "electron-builder --mac dmg --arm64 --x64",
+    "build:mac:arm64": "electron-builder --mac dmg --arm64",
+    "build:mac:x64": "electron-builder --mac dmg --x64"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.lumenscope.mac",
+    "productName": "LumenScope",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "local-server.js",
+      "release.json",
+      "package.json",
+      "web/**/*"
+    ],
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.utilities",
+      "artifactName": "LumenScope-${version}-${arch}.${ext}",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "LumenScope listens for sACN (UDP 5568), Art-Net (UDP 6454), and discovers DMX nodes and Luminex GigaCore switches on your local lighting VLAN."
+      }
+    },
+    "dmg": {
+      "title": "LumenScope ${version}",
+      "window": {
+        "width": 540,
+        "height": 380
+      },
+      "contents": [
+        {
+          "x": 140,
+          "y": 190
+        },
+        {
+          "x": 400,
+          "y": 190,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    }
+  }
+}
