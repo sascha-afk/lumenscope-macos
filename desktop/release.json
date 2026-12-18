@@ -1,10 +1,12 @@
 {
-  "version": "1.1.2",
-  "releasedAt": "2026-12-17",
-  "dmgArm64Url": "https://github.com/sascha-afk/lumenscope-macos/releases/download/v1.1.2/LumenScope-1.1.2-arm64.dmg",
-  "dmgX64Url": "https://github.com/sascha-afk/lumenscope-macos/releases/download/v1.1.2/LumenScope-1.1.2-x64.dmg",
-  "releasePageUrl": "https://github.com/sascha-afk/lumenscope-macos/releases/tag/v1.1.2",
+  "version": "1.1.3",
+  "releasedAt": "2026-12-18",
+  "dmgArm64Url": "https://github.com/sascha-afk/lumenscope-macos/releases/download/v1.1.3/LumenScope-1.1.3-arm64.dmg",
+  "dmgX64Url": "https://github.com/sascha-afk/lumenscope-macos/releases/download/v1.1.3/LumenScope-1.1.3-x64.dmg",
+  "releasePageUrl": "https://github.com/sascha-afk/lumenscope-macos/releases/tag/v1.1.3",
   "releaseNotes": [
+    "Network IP Directory now displays manufacturer and model when devices advertise identifiable product names",
+    "Device search also matches reported models and Art-Net node reports",
     "30 Hz Server-Sent Events (SSE) live DMX stream with zero-re-render requestAnimationFrame channel grid updates",
     "GPU-composited 5 Hz universe preview bars on Overview",
     "Native dark macOS title bar for window dragging, double-click zoom/resize, and macOS tiling",

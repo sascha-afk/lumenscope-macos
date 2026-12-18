@@ -38,6 +38,24 @@ function vendorForMac(mac) {
   return OUI[prefix] || "Network Device";
 }
 
+function modelFromAdvertisedText(...values) {
+  const text = values.filter(Boolean).join(" ");
+  const patterns = [
+    /\bGigaCore\s*[0-9A-Za-z-]+/i,
+    /\bLumiNode\s*\d+[A-Za-z]?/i,
+    /\bgrandMA3?\s+(?:Full-Size|Light|Compact|onPC|Command Wing|Replay Unit)\b/i,
+    /\bMegaPointe\b/i,
+    /\bMAC\s+Aura\s+(?:XB|PXL|XIP)?/i,
+    /\bResolume\s+Arena\b/i,
+    /\bETC\s+(?:Eos|Ion|Gio|Paradigm)\b/i,
+  ];
+  for (const pattern of patterns) {
+    const match = text.match(pattern);
+    if (match) return match[0].trim();
+  }
+  return null;
+}
+
 function readUtf8Z(buf, start, len) {
   const s = buf.subarray(start, Math.min(buf.length, start + len));
   const z = s.indexOf(0);
@@ -236,6 +254,7 @@ async function startLocalLightingServer({ port = 4789, mode = "live", staticDir,
         hostname: null,
         deviceName: patch.deviceName || `Device (${ip})`,
         vendor: patch.vendor || "Network Device",
+        model: patch.model || null,
         deviceType: patch.deviceType || "unknown",
         protocols: new Set(),
         txPacketsPerSec: 0,
@@ -259,6 +278,7 @@ async function startLocalLightingServer({ port = 4789, mode = "live", staticDir,
       hostname: patch.hostname || c.hostname,
       deviceName: patch.deviceName || c.deviceName,
       vendor: patch.vendor || c.vendor,
+      model: patch.model || c.model || modelFromAdvertisedText(patch.deviceName, patch.nodeReport),
       deviceType: patch.deviceType || c.deviceType,
       firmwareVersion: patch.firmwareVersion || c.firmwareVersion,
       nodeReport: patch.nodeReport || c.nodeReport,
@@ -305,6 +325,7 @@ async function startLocalLightingServer({ port = 4789, mode = "live", staticDir,
     });
     const c = touchClient(pkt.sourceIp, {
       deviceName: u.sourceName,
+      model: modelFromAdvertisedText(u.sourceName),
       deviceType: "console",
       discoverySource: pkt.protocol === "sacn" ? "sACN (E1.31)" : "Art-Net DMX",
     });
@@ -383,6 +404,7 @@ async function startLocalLightingServer({ port = 4789, mode = "live", staticDir,
         mac,
         deviceName: shortName || longName || `Art-Net Node (${ip})`,
         vendor: vendorForMac(mac),
+        model: modelFromAdvertisedText(shortName, longName, nodeReport),
         deviceType: "dmx-node",
         firmwareVersion: `${buf[16]}.${buf[17]}`,
         nodeReport,
@@ -628,7 +650,8 @@ async function startLocalLightingServer({ port = 4789, mode = "live", staticDir,
           mac: c.mac,
           hostname: c.hostname,
           deviceName: c.deviceName,
-          vendor: c.vendor,
+          vendor: c.ip === lastLldp?.switchIp ? "Luminex Network Intelligence" : c.vendor,
+          model: c.model || (c.ip === lastLldp?.switchIp ? lastLldp?.switchModel : null),
           deviceType: c.deviceType,
           protocols: Array.from(c.protocols),
           isSendingData: c.sendingUniverses.size > 0 && now - c.lastSeenMs < 5000,
