@@ -38,6 +38,9 @@ jobs:
           VER=$(node -p "require('./package.json').version")
           echo "version=${VER}" >> "$GITHUB_OUTPUT"
 
+      - name: Disable Spotlight indexing (prevents hdiutil detach locks)
+        run: sudo mdutil -a -i off || true
+
       - name: Install desktop dependencies
         working-directory: desktop
         run: npm install
@@ -48,11 +51,12 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: |
           if [ "${{ inputs.arch }}" = "arm64" ]; then
-            npm run build:mac:arm64
+            npm run build:mac:arm64 || npm run build:mac:arm64
           elif [ "${{ inputs.arch }}" = "x64" ]; then
-            npm run build:mac:x64
+            npm run build:mac:x64 || npm run build:mac:x64
           else
-            npm run build:mac:all
+            npm run build:mac:arm64 || npm run build:mac:arm64
+            npm run build:mac:x64 || npm run build:mac:x64
           fi
           ls -lh dist/*.dmg
 
