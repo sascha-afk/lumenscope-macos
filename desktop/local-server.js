@@ -530,6 +530,41 @@ async function startLocalLightingServer({ port = 4789, mode = "live", staticDir,
       );
     }
 
+    if (url.pathname.startsWith("/api/universes/") && url.pathname.endsWith("/stream")) {
+      const id = decodeURIComponent(url.pathname.slice("/api/universes/".length, -"/stream".length));
+      res.writeHead(200, {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache, no-transform",
+        Connection: "keep-alive",
+        "Access-Control-Allow-Origin": "*",
+      });
+      let lastPayload = "";
+      let lastSentAt = 0;
+      const push = () => {
+        const u = universes.get(id);
+        if (!u) return;
+        const now = Date.now();
+        const payload = JSON.stringify({
+          channels: u.channels,
+          fps: u.fps,
+          sequence: u.sequence,
+          priority: u.priority,
+        });
+        if (payload !== lastPayload || now - lastSentAt >= 500) {
+          lastPayload = payload;
+          lastSentAt = now;
+          res.write(`data: ${payload}\n\n`);
+        }
+      };
+      push();
+      const timer = setInterval(push, 33);
+      req.on("close", () => {
+        clearInterval(timer);
+        res.end();
+      });
+      return;
+    }
+
     if (url.pathname.startsWith("/api/universes/")) {
       const id = decodeURIComponent(url.pathname.slice("/api/universes/".length));
       const u = universes.get(id);
