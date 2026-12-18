@@ -1,9 +1,13 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.1",
   "releasedAt": "2026-12-17",
+  "dmgArm64Url": "https://github.com/sascha-afk/lumenscope-macos/releases/download/v1.1.1/LumenScope-1.1.1-arm64.dmg",
+  "dmgX64Url": "https://github.com/sascha-afk/lumenscope-macos/releases/download/v1.1.1/LumenScope-1.1.1-x64.dmg",
+  "releasePageUrl": "https://github.com/sascha-afk/lumenscope-macos/releases/tag/v1.1.1",
   "releaseNotes": [
+    "Native dark macOS title bar for window dragging, double-click zoom/resize, and macOS tiling",
+    "Draggable top status bar inside Electron",
     "Configurable channels-per-row (1-32) and compact half-height DMX grid rows",
-    "Fixture Library and Patch search by company, lamp type, and DMX mode",
-    "Replit-hosted software update checker with persistent macOS user storage"
+    "Fixture Library and Patch search by company, lamp type, and DMX mode"
   ]
 }

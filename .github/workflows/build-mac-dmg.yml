@@ -34,7 +34,9 @@ jobs:
       - name: Read app version
         id: meta
         working-directory: desktop
-        run: echo "version=$(node -p \"require('./package.json').version\")" >> "$GITHUB_OUTPUT"
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
 
       - name: Install desktop dependencies
         working-directory: desktop

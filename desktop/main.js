@@ -1,6 +1,8 @@
-const { app, BrowserWindow, session } = require("electron");
+const { app, BrowserWindow, session, nativeTheme } = require("electron");
 const path = require("node:path");
 const { startLocalLightingServer } = require("./local-server.js");
+
+nativeTheme.themeSource = "dark";
 
 let mainWindow = null;
 let serverHandle = null;
@@ -39,7 +41,9 @@ async function createWindow() {
     minHeight: 700,
     title: "LumenScope — sACN & Art-Net Monitor",
     backgroundColor: "#0c0e12",
-    titleBarStyle: "hiddenInset",
+    resizable: true,
+    maximizable: true,
+    fullscreenable: true,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
